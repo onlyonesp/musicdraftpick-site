@@ -305,3 +305,36 @@
     .plain li p { margin: 0 0 8px; }
     .plain li .sean { margin: 0; }
     .sean { display: block; }
+
+    .spotify-actions { margin: 16px 0 4px; }
+    .save-caption {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      margin: 0 0 10px;
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0;
+    }
+    .btn {
+      display: inline-block;
+      border: 1px solid var(--ink);
+      padding: 10px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      line-height: 1.2;
+    }
+    .btn-listen {
+      background: var(--ink);
+      color: var(--paper);
+    }
+    .btn-listen:hover { background: #3a3530; }
+    .btn-save {
+      background: #faf7f0;
+      color: var(--ink);
+    }
+    .btn-save:hover { background: #e6ddcc; }

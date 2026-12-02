@@ -12,6 +12,8 @@ SITE = "https://musicdraftpick.com"
 ALBUM_ID = "7fGYfZGZ8EzXrAPOQ2j4LP"
 ARTIST_ID = "0ig3jQW6FJv4MzaPRqMrrx"
 HYPERFOLLOW = "https://distrokid.com/hyperfollow/musicdraftpick/big-tune"
+ARTIST_URL = f"https://open.spotify.com/artist/{ARTIST_ID}"
+ALBUM_URL = f"https://open.spotify.com/album/{ALBUM_ID}"
 RELEASE = "2026-04-15"
 YEAR = "2026"
 
@@ -27,6 +29,20 @@ PLAYLISTS = {
     "Neo Soul Chill": "4eob5Ofz5OSRvU8ifgqDlt",
     "Alternative R&B": "1NNOHia59YcFIGCnjP674x",
     "Money Moves R&B": "1RDLFyfzUcartdWDDDukuG",
+}
+
+SAVE_CTA = {
+    "love-shut-down": "Save it for a winter evening.",
+    "whats-it-like": "Save it for a reflective night.",
+    "real-ones-never-die": "Save it for a daytime listen.",
+    "dont-rush": "Save it for an unhurried evening.",
+    "between-breaths": "Save it for your late-night drive.",
+    "broke-vision": "Save it for your late-night drive.",
+    "anti-luxury": "Save it for a night drive.",
+    "you-answered": "Save it for a quiet evening.",
+    "dont-ask-me-nice": "Save it for a late-night slow jam.",
+    "summer-glow": "Save it for a golden-hour afternoon.",
+    "money-talk": "Save it for your late-night drive.",
 }
 
 
@@ -276,8 +292,7 @@ BLOG = [
         "lede": (
             "Big Tune! is the 11-song R&B/Soul album by MusicDraftPick, released April 15, 2026 "
             "on Darkstar. This post walks through the official tracklist, with a link to each "
-            "song page. It does not invent a backstory. Where Sean's own account belongs, the "
-            "placeholders are marked."
+            "song page. It does not invent a backstory."
         ),
     },
     {
@@ -288,10 +303,9 @@ BLOG = [
         "date": "2026-12-02",
         "eyebrow": "Studio notes",
         "lede": (
-            "This page is a structure for a behind-the-scenes post about Big Tune!. "
-            "Verifiable facts are limited to what is already public: the album, the label, "
-            "the date, and the 11-song tracklist. Everything personal is left as a marked "
-            "placeholder for Sean."
+            "What is already public about how Big Tune! came together: the album, the Darkstar "
+            "label, the April 15, 2026 release date, the official pixel cover, and the 11-song "
+            "tracklist. Personal making-of notes will be added here when they are ready."
         ),
     },
     {
@@ -390,34 +404,48 @@ def head(title: str, desc: str, canonical: str, jsonld: dict | list | None = Non
 '''
 
 
-def signup_block() -> str:
-    return '''<section class="block signup" aria-labelledby="signup-title">
-        <h2 id="signup-title">Get an unreleased track</h2>
-        <p>Leave your email and MusicDraftPick will send you an unreleased song. There is no mailing-list form on the site yet, so this block is a placeholder.</p>
-        <form class="signup-form" action="#" method="post" aria-describedby="signup-flag">
-          <label for="signup-email">Email</label>
-          <input id="signup-email" type="email" name="email" autocomplete="email" required placeholder="you@email.com">
-          <button type="submit" disabled>Sign up (coming soon)</button>
-        </form>
-        <p id="signup-flag" class="sean">[SEAN: connect this form to your email tool. Nothing is collected until you do.]</p>
-      </section>'''
+def track_url(song: dict) -> str:
+    return f"https://open.spotify.com/track/{song['spotify']}"
+
+
+def spotify_actions(
+    listen_href: str,
+    save_href: str,
+    caption: str,
+    listen_label: str = "Listen on Spotify",
+    save_label: str = "Save on Spotify",
+) -> str:
+    return (
+        '<div class="spotify-actions">\n'
+        f'      <p class="save-caption">{e(caption)}</p>\n'
+        '      <p class="btn-row">\n'
+        f'        <a class="btn btn-listen" href="{listen_href}" rel="noopener noreferrer" target="_blank">{e(listen_label)}</a>\n'
+        f'        <a class="btn btn-save" href="{save_href}" rel="noopener noreferrer" target="_blank">{e(save_label)}</a>\n'
+        "      </p>\n"
+        "    </div>"
+    )
+
+
+def follow_block() -> str:
+    return (
+        '<section class="block follow" aria-labelledby="follow-title">\n'
+        '        <h2 id="follow-title">Follow on Spotify</h2>\n'
+        "        <p>Follow MusicDraftPick on Spotify to catch new releases. A mailing list will be added later.</p>\n"
+        "        <!-- Reminder: add an email signup here when a mailing tool is ready. -->\n"
+        f'        {spotify_actions(ARTIST_URL, ALBUM_URL, "Save the album for later.", listen_label="Follow on Spotify", save_label="Save the album on Spotify")}\n'
+        "      </section>"
+    )
 
 
 def buy_block() -> str:
-    return f'''<section class="block" aria-labelledby="buy-title">
-        <h2 id="buy-title">Buy the album</h2>
-        <p>No official MusicDraftPick Bandcamp page was found, so this buy link goes to the DistroKid HyperFollow page for <cite>Big Tune!</cite>, which collects official store and streaming links.</p>
-        <p><a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">Buy or listen via HyperFollow</a></p>
-        <p class="sean">[SEAN: if you open a Bandcamp page, send the URL and this link can be swapped.]</p>
-      </section>'''
-
-
-def lyrics_block(title: str) -> str:
-    return f'''<section class="block" aria-labelledby="lyrics-title">
-        <h2 id="lyrics-title">Lyrics</h2>
-        <p>Official lyrics for <cite>{e(title)}</cite> will go here once Sean sends them. Nothing is invented in the meantime.</p>
-        <p class="sean">[SEAN: paste the official lyrics for {e(title)}. Do not publish until you approve the exact text.]</p>
-      </section>'''
+    return (
+        '<section class="block" aria-labelledby="buy-title">\n'
+        '        <h2 id="buy-title">Buy the album</h2>\n'
+        "        <p>Buy or listen across official stores through the DistroKid HyperFollow page for <cite>Big Tune!</cite>.</p>\n"
+        f'        <p><a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">Buy or listen via HyperFollow</a></p>\n'
+        "        <!-- Reminder: swap in a Bandcamp URL if an official page opens. -->\n"
+        "      </section>"
+    )
 
 
 def playlist_url(name: str) -> str:
@@ -555,16 +583,17 @@ def song_page(i: int, song: dict) -> str:
         loading="lazy"
         title="Spotify embed: {e(song["title"])} by MusicDraftPick"></iframe>
     </div>
+    {spotify_actions(track_url(song), track_url(song), SAVE_CTA[song["slug"]])}
     <section class="block" aria-labelledby="story-title">
-      <h2 id="story-title">The story behind the song</h2>
+      <h2 id="story-title">About the recording</h2>
       <p>{e(song["sound"])}</p>
       {bpm}
-      <p class="sean">[SEAN: story here — what is “{e(song["title"])}” about, and what made you write it?]</p>
+      <!-- Reminder: add a first-person story for this song when it is ready. -->
     </section>
     {playlist_block(song["playlists"])}
     {buy_block()}
-    {lyrics_block(song["title"])}
-    {signup_block()}
+    <!-- Reminder: add official lyrics for this song when they are sent and approved. -->
+    {follow_block()}
     {neighbors(i)}
     <p class="back"><a href="/songs/">All Big Tune! songs</a> · <a href="/blog/">Blog</a></p>
     {footer()}
@@ -590,11 +619,13 @@ def songs_index() -> str:
   <main class="wrap page">
     <p class="eyebrow">The album</p>
     <h1>Songs from Big Tune!</h1>
-    <p class="lead">Eleven R&amp;B/Soul tracks, released April 15, 2026 on Darkstar. Open a song for the official Spotify embed, playlist placements, and a place for lyrics and the story behind the record.</p>
+    <p class="lead">Eleven R&amp;B/Soul tracks, released April 15, 2026 on Darkstar. Open a song for the official Spotify embed and playlist placements.</p>
+    {spotify_actions(ALBUM_URL, ALBUM_URL, "Save the album for later.")}
     <ol class="track-index">
       {"".join(rows)}
     </ol>
-    <p><a class="text-link" href="https://open.spotify.com/album/{ALBUM_ID}" rel="noopener noreferrer" target="_blank">Play the album on Spotify</a></p>
+    <p><a class="text-link" href="{ALBUM_URL}" rel="noopener noreferrer" target="_blank">Play the album on Spotify</a>
+    · <a class="text-link" href="{ARTIST_URL}" rel="noopener noreferrer" target="_blank">MusicDraftPick on Spotify</a></p>
     {footer()}
   </main>
 </body>
@@ -621,7 +652,7 @@ def blog_index() -> str:
   <main class="wrap page">
     <p class="eyebrow">Journal</p>
     <h1>Blog</h1>
-    <p class="lead">Draft posts for MusicDraftPick. Personal stories are left as marked placeholders until Sean fills them in.</p>
+    <p class="lead">Listening guides and notes from MusicDraftPick, including a walk through Big Tune! and late-night R&amp;B lists.</p>
     <ul class="post-index">
       {"".join(cards)}
     </ul>
@@ -660,12 +691,12 @@ def post_walkthrough() -> str:
     <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
     <h1>{e(p["title"])}</h1>
     <p class="lead">{e(p["lede"])}</p>
-    <p><cite>Big Tune!</cite> has 11 songs. The artist is MusicDraftPick (one word). The label is Darkstar. The official release date is April 15, 2026. Apple Music lists the album as R&amp;B/Soul. Listen on <a class="text-link" href="https://open.spotify.com/album/{ALBUM_ID}" rel="noopener noreferrer" target="_blank">Spotify</a>, or use the <a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">HyperFollow buy-and-listen page</a>. No Bandcamp URL is on file.</p>
-    <p class="sean">[SEAN: story here — why this album, and what do you want a first-time listener to know before they press play?]</p>
+    <p><cite>Big Tune!</cite> has 11 songs. The artist is MusicDraftPick (one word). The label is Darkstar. The official release date is April 15, 2026. Apple Music lists the album as R&amp;B/Soul. Listen on <a class="text-link" href="{ALBUM_URL}" rel="noopener noreferrer" target="_blank">Spotify</a>, or use the <a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">HyperFollow buy-and-listen page</a>.</p>
+    <!-- Reminder: add a first-person album intro and a suggested starting track when they are ready. -->
+    {spotify_actions(ALBUM_URL, ALBUM_URL, "Save the album for later.")}
     <ol class="walkthrough">
       {"".join(items)}
     </ol>
-    <p class="sean">[SEAN: optional closing — which song should a new listener start with, and why?]</p>
     <p class="back"><a href="/songs/">All songs</a> · <a href="/blog/">All posts</a></p>
     {footer()}
   </main>
@@ -687,27 +718,14 @@ def post_bts() -> str:
     <p class="lead">{e(p["lede"])}</p>
     <section class="block">
       <h2>What is already public</h2>
-      <p><cite>Big Tune!</cite> is an 11-song R&amp;B/Soul album by MusicDraftPick, released April 15, 2026 on Darkstar. The official song pages and the <a href="/blog/big-tune-is-out/">album walk-through</a> cover the tracklist. This post is for how it was made.</p>
-    </section>
-    <section class="block">
-      <h2>The writing</h2>
-      <p class="sean">[SEAN: when did you start writing these songs, and which one came first?]</p>
-      <p class="sean">[SEAN: where were they written — a room, a city, a stretch of road?]</p>
-    </section>
-    <section class="block">
-      <h2>The sound</h2>
-      <p class="sean">[SEAN: who produced, engineered, or played on Big Tune!? Name only people you want listed publicly.]</p>
-      <p class="sean">[SEAN: what is the sound you were chasing — and what did you refuse to do?]</p>
+      <p><cite>Big Tune!</cite> is an 11-song R&amp;B/Soul album by MusicDraftPick, released April 15, 2026 on Darkstar. The official song pages and the <a href="/blog/big-tune-is-out/">album walk-through</a> cover the tracklist.</p>
     </section>
     <section class="block">
       <h2>The visuals</h2>
-      <p>The public album artwork is the official pixel cover for <cite>Big Tune!</cite>, used on the site and on streaming services.</p>
-      <p class="sean">[SEAN: story here — how did the cover and the videos come together?]</p>
+      <p>The public album artwork is the official pixel cover for <cite>Big Tune!</cite>, used on the site and on streaming services. Personal notes on how the cover and videos were made will be added here when they are ready.</p>
     </section>
-    <section class="block">
-      <h2>What you hope people hear</h2>
-      <p class="sean">[SEAN: if someone only has ten minutes, which two songs should they play, and what should they listen for?]</p>
-    </section>
+    <!-- Reminder: add writing, production, and listening-guide notes when they are ready. -->
+    {spotify_actions(ALBUM_URL, ARTIST_URL, "Save the album, then follow MusicDraftPick on Spotify.", save_label="Follow on Spotify")}
     <p class="back"><a href="/songs/">Songs</a> · <a href="/blog/">All posts</a></p>
     {footer()}
   </main>
@@ -758,6 +776,7 @@ def post_winter() -> str:
     <p>The two MusicDraftPick playlists this guide draws from are <a class="text-link" href="{playlist_url('Late Night R&B 2026')}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> and <a class="text-link" href="{playlist_url('Winter R&B Slow Jams')}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a>, both featured on the artist profile.</p>
     {playlist_embed("Late Night R&B 2026")}
     {playlist_embed("Winter R&B Slow Jams")}
+    {spotify_actions(playlist_url("Winter R&B Slow Jams"), playlist_url("Winter R&B Slow Jams"), "Save it for your late-night drive.")}
     <ol class="listen-list">
       {"".join(lis)}
     </ol>
@@ -860,6 +879,7 @@ def post_songs_like() -> str:
         "    </ol>\n"
         "    <h2>Keep listening</h2>\n"
         f'    <p>The closest MusicDraftPick playlist is <a class="text-link" href="{winter}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a>, which already includes <cite>Fast Asleep</cite> alongside Don\'t Ask Me Nice and Love shut down. <a class="text-link" href="{late}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> is the other list where the single appears.</p>\n'
+        f'    {spotify_actions(winter, winter, "Save it for your late-night drive.")}\n'
         f'    {playlist_embed("Winter R&B Slow Jams", height=352)}\n'
         '    <p class="back"><a href="/blog/late-night-rnb-songs-for-winter-2026/">Late-night R&amp;B songs for winter 2026</a> \u00b7 <a href="/blog/">All posts</a></p>\n'
         f"    {footer()}\n"
