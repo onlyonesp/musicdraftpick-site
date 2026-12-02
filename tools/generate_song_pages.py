@@ -15,20 +15,18 @@ HYPERFOLLOW = "https://distrokid.com/hyperfollow/musicdraftpick/big-tune"
 RELEASE = "2026-04-15"
 YEAR = "2026"
 
-# Live artist playlists (round 1) — Spotify URLs were not in the repo or
-# public search results, so links stay placeholders until Sean pastes them.
-# Round 2 lists were drafted in the SEO plan and may not be live yet.
+# All 10 artist playlists are live and public on the MusicDraftPick profile.
 PLAYLISTS = {
-    "Late Night R&B 2026": {"round": 1, "live": True},
-    "R&B Love Songs Chill": {"round": 1, "live": True},
-    "Sad R&B Songs": {"round": 1, "live": True},
-    "Winter R&B Slow Jams": {"round": 1, "live": True},
-    "Night Drive R&B": {"round": 1, "live": True},
-    "Summer R&B Vibes": {"round": 2, "live": False},
-    "Feel Good R&B": {"round": 2, "live": False},
-    "Neo Soul Chill": {"round": 2, "live": False},
-    "Alternative R&B": {"round": 2, "live": False},
-    "Money Moves R&B": {"round": 2, "live": False},
+    "Late Night R&B 2026": "1h7y0SGAhfh3K808JoCjVe",
+    "R&B Love Songs Chill": "0dGcLWBHcoHXcibtXLdGhb",
+    "Sad R&B Songs": "2tRXtmBPwbAPsx6RslYeL3",
+    "Winter R&B Slow Jams": "5pBhPPwrsn8hGgH0DQOYoF",
+    "Night Drive R&B": "4B9hdezBNDGTWjSq7ZrfoD",
+    "Summer R&B Vibes": "7C2VMqxjrlh9q69RJgFdYg",
+    "Feel Good R&B": "0bMdE3aJoDQxw8Ef6cvjjl",
+    "Neo Soul Chill": "4eob5Ofz5OSRvU8ifgqDlt",
+    "Alternative R&B": "1NNOHia59YcFIGCnjP674x",
+    "Money Moves R&B": "1RDLFyfzUcartdWDDDukuG",
 }
 
 
@@ -75,7 +73,7 @@ SONGS = [
         "sound": (
             "Whats it like is track two on Big Tune!, MusicDraftPick's 2026 R&B/Soul album "
             "on Darkstar. The official title is written without an apostrophe. The recording "
-            "runs 2 minutes and 34 seconds. In the playlist plan it sits with alternative R&B, "
+            "runs 2 minutes and 34 seconds. It sits on the Alternative R&B playlist, "
             "a left-of-center, reflective listening lane rather than a throwback or party mix."
         ),
     },
@@ -175,7 +173,7 @@ SONGS = [
         "sound": (
             "Anti Luxury is track seven on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick "
             "on Darkstar. It runs 2 minutes and 38 seconds. The title is about status and the "
-            "choice not to flex, and the planned playlist placement is Money Moves R&B, alongside "
+            "choice not to flex, and the playlist placement is Money Moves R&B, alongside "
             "Money Talk — lifestyle R&B rather than a love-song or winter slow-jam list."
         ),
     },
@@ -195,7 +193,7 @@ SONGS = [
         "sound": (
             "You Answered is track eight on Big Tune!, MusicDraftPick's R&B/Soul album on Darkstar. "
             "At 1 minute and 46 seconds it is the shortest song on the album. It appears on R&B Love "
-            "Songs Chill and the planned Summer R&B Vibes list — a warm, reciprocal mood rather than "
+            "Songs Chill and Summer R&B Vibes — a warm, reciprocal mood rather than "
             "a sad or late-night heartbreak placement."
         ),
     },
@@ -241,7 +239,7 @@ SONGS = [
         "sound": (
             "Summer Glow is track ten on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick "
             "on Darkstar. It runs 2 minutes and 12 seconds. The title points to warmth and "
-            "daylight, and the planned playlist is Summer R&B Vibes — golden-hour and afternoon "
+            "daylight, and it is on Summer R&B Vibes — golden-hour and afternoon "
             "listening, not a winter or late-night list."
         ),
     },
@@ -261,7 +259,7 @@ SONGS = [
         "sound": (
             "Money Talk is the closing track on Big Tune!, MusicDraftPick's R&B/Soul album "
             "(Darkstar, April 15, 2026). It runs 2 minutes and 27 seconds. It is placed on "
-            "Night Drive R&B and the planned Money Moves R&B list, a night-time lifestyle lane "
+            "Night Drive R&B and Money Moves R&B, a night-time lifestyle lane "
             "shared with Anti Luxury rather than a love-song or summer list."
         ),
     },
@@ -409,26 +407,45 @@ def lyrics_block(title: str) -> str:
       </section>'''
 
 
+def playlist_url(name: str) -> str:
+    return f"https://open.spotify.com/playlist/{PLAYLISTS[name]}"
+
+
+def playlist_embed(name: str, height: int = 152) -> str:
+    pid = PLAYLISTS[name]
+    title = e(name)
+    return (
+        '<div class="embed">\n'
+        '      <iframe\n'
+        '        style="border-radius:12px"\n'
+        f'        src="https://open.spotify.com/embed/playlist/{pid}?utm_source=generator"\n'
+        '        width="100%"\n'
+        f'        height="{height}"\n'
+        '        frameborder="0"\n'
+        '        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"\n'
+        '        loading="lazy"\n'
+        f'        title="Spotify embed: {title}"></iframe>\n'
+        '    </div>'
+    )
+
+
 def playlist_block(names: list[str]) -> str:
     lis = []
     for name in names:
-        info = PLAYLISTS[name]
-        if info["live"]:
-            note = "Featured on the MusicDraftPick Spotify artist profile."
-            flag = f'[SEAN: add the Spotify URL for “{e(name)}.”]'
-        else:
-            note = "Drafted in the playlist plan; confirm it is live before this is treated as a public link."
-            flag = f'[SEAN: add the Spotify URL for “{e(name)}” if this playlist is live.]'
+        href = playlist_url(name)
         lis.append(
-            f"<li><p><strong>{e(name)}</strong> — {note}</p>"
-            f'<p class="sean">{flag}</p></li>'
+            f'<li><a class="text-link" href="{href}" rel="noopener noreferrer" target="_blank">{e(name)}</a>'
+            " — Featured on the MusicDraftPick Spotify artist profile.</li>"
         )
-    return f'''<section class="block" aria-labelledby="playlists-title">
-        <h2 id="playlists-title">On MusicDraftPick playlists</h2>
-        <ul class="plain">
-          {"".join(lis)}
-        </ul>
-      </section>'''
+    items = "".join(lis)
+    return (
+        '<section class="block" aria-labelledby="playlists-title">\n'
+        '        <h2 id="playlists-title">On MusicDraftPick playlists</h2>\n'
+        '        <ul class="plain">\n'
+        f'          {items}\n'
+        '        </ul>\n'
+        '      </section>'
+    )
 
 
 def tags(song: dict) -> str:
@@ -690,8 +707,8 @@ def post_winter() -> str:
     # Whatever" is omitted for the same reason.
     entries = [
         ("SZA", "Normal Girl", "Opens the Late Night R&B 2026 list. A Ctrl-era R&B record."),
-        ("Tems", "What You Need", "On both the Late Night R&B 2026 and Winter R&B Slow Jams lists in the playlist plan."),
-        ("MusicDraftPick", "Between Breaths", "From Big Tune!. Featured on Late Night R&B 2026 and Sad R&B Songs, and rotated onto Neo Soul Chill.", "/songs/between-breaths/"),
+        ("Tems", "What You Need", "On both the Late Night R&B 2026 and Winter R&B Slow Jams lists."),
+        ("MusicDraftPick", "Between Breaths", "From Big Tune!. Featured on Late Night R&B 2026 and Sad R&B Songs, and on Neo Soul Chill.", "/songs/between-breaths/"),
         ("Steve Lacy", "The Feeling", "From the Late Night R&B 2026 list."),
         ("MusicDraftPick", "Don't Ask Me Nice", "From Big Tune!. 77 BPM, 4 minutes and 4 seconds. On Late Night R&B 2026, R&B Love Songs Chill, and Winter R&B Slow Jams.", "/songs/dont-ask-me-nice/"),
         ("Sade", "No Ordinary Love", "The opening track on the Winter R&B Slow Jams list — a quiet-storm R&B standard."),
@@ -720,12 +737,13 @@ def post_winter() -> str:
     <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
     <h1>{e(p["title"])}</h1>
     <p class="lead">{e(p["lede"])}</p>
-    <p>The two MusicDraftPick playlists this guide draws from are <strong>Late Night R&amp;B 2026</strong> and <strong>Winter R&amp;B Slow Jams</strong>, both featured on the artist profile.</p>
-    <p class="sean">[SEAN: add the Spotify URLs for Late Night R&amp;B 2026 and Winter R&amp;B Slow Jams.]</p>
+    <p>The two MusicDraftPick playlists this guide draws from are <a class="text-link" href="{playlist_url('Late Night R&B 2026')}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> and <a class="text-link" href="{playlist_url('Winter R&B Slow Jams')}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a>, both featured on the artist profile.</p>
+    {playlist_embed("Late Night R&B 2026")}
+    {playlist_embed("Winter R&B Slow Jams")}
     <ol class="listen-list">
       {"".join(lis)}
     </ol>
-    <p>For the full late-night and winter lists, use the artist playlists on the MusicDraftPick Spotify profile once the URLs are on this page. Song pages for MusicDraftPick tracks are linked above.</p>
+    <p>For the full late-night and winter lists, play <a class="text-link" href="{playlist_url('Late Night R&B 2026')}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> and <a class="text-link" href="{playlist_url('Winter R&B Slow Jams')}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a> on Spotify. Song pages for MusicDraftPick tracks are linked above.</p>
     <p class="back"><a href="/songs/">Songs</a> · <a href="/blog/">All posts</a></p>
     {footer()}
   </main>
