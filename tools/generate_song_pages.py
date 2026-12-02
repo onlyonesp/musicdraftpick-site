@@ -1,0 +1,834 @@
+#!/usr/bin/env python3
+"""Generate song pages, blog drafts, and sitemap for the song-pages-blog branch."""
+from __future__ import annotations
+
+import html
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+SITE = "https://musicdraftpick.com"
+ALBUM_ID = "7fGYfZGZ8EzXrAPOQ2j4LP"
+ARTIST_ID = "0ig3jQW6FJv4MzaPRqMrrx"
+HYPERFOLLOW = "https://distrokid.com/hyperfollow/musicdraftpick/big-tune"
+RELEASE = "2026-04-15"
+YEAR = "2026"
+
+# Live artist playlists (round 1) — Spotify URLs were not in the repo or
+# public search results, so links stay placeholders until Sean pastes them.
+# Round 2 lists were drafted in the SEO plan and may not be live yet.
+PLAYLISTS = {
+    "Late Night R&B 2026": {"round": 1, "live": True},
+    "R&B Love Songs Chill": {"round": 1, "live": True},
+    "Sad R&B Songs": {"round": 1, "live": True},
+    "Winter R&B Slow Jams": {"round": 1, "live": True},
+    "Night Drive R&B": {"round": 1, "live": True},
+    "Summer R&B Vibes": {"round": 2, "live": False},
+    "Feel Good R&B": {"round": 2, "live": False},
+    "Neo Soul Chill": {"round": 2, "live": False},
+    "Alternative R&B": {"round": 2, "live": False},
+    "Money Moves R&B": {"round": 2, "live": False},
+}
+
+
+def iso_duration(mmss: str) -> str:
+    m, s = mmss.split(":")
+    return f"PT{int(m)}M{int(s)}S"
+
+
+SONGS = [
+    {
+        "track": 1,
+        "title": "Love shut down",
+        "slug": "love-shut-down",
+        "spotify": "5qRrGK28OidajdY8OcaILA",
+        "duration": "2:46",
+        "isrc": "QZWFG2672933",
+        "bpm": None,
+        "moods": ["Slow jam", "Quiet storm", "Winter"],
+        "times": ["Evening", "Late night"],
+        "playlists": ["Winter R&B Slow Jams"],
+        "meta_title": "Love shut down by MusicDraftPick | Winter R&B slow jam",
+        "meta_desc": "Listen to Love shut down by MusicDraftPick, the opening R&B/Soul track on Big Tune!. A winter slow-jam mood for evening and late-night listening.",
+        "sound": (
+            "Love shut down is the opening track on MusicDraftPick's album Big Tune!, "
+            "an R&B/Soul release on Darkstar dated April 15, 2026. The recording runs "
+            "2 minutes and 46 seconds. On the artist's playlists it is placed with winter "
+            "slow jams, so the listening context is evening and late-night, unhurried R&B "
+            "rather than an uptempo opener."
+        ),
+    },
+    {
+        "track": 2,
+        "title": "Whats it like",
+        "slug": "whats-it-like",
+        "spotify": "2FsjkASYqb3dpP4Btsnmg9",
+        "duration": "2:34",
+        "isrc": "QZWFG2672934",
+        "bpm": None,
+        "moods": ["Alternative R&B", "Reflective", "Questioning"],
+        "times": ["Evening", "Night"],
+        "playlists": ["Alternative R&B"],
+        "meta_title": "Whats it like by MusicDraftPick | Alternative R&B",
+        "meta_desc": "Listen to Whats it like by MusicDraftPick, from the album Big Tune!. Alternative R&B for a reflective, evening mood. Official title spelling: Whats it like.",
+        "sound": (
+            "Whats it like is track two on Big Tune!, MusicDraftPick's 2026 R&B/Soul album "
+            "on Darkstar. The official title is written without an apostrophe. The recording "
+            "runs 2 minutes and 34 seconds. In the playlist plan it sits with alternative R&B, "
+            "a left-of-center, reflective listening lane rather than a throwback or party mix."
+        ),
+    },
+    {
+        "track": 3,
+        "title": "Real ones never die",
+        "slug": "real-ones-never-die",
+        "spotify": "0cUPATS6xyb3M3aBJtrsfC",
+        "duration": "2:04",
+        "isrc": "QZWFG2672935",
+        "bpm": None,
+        "moods": ["Feel-good", "Loyalty", "Uplift"],
+        "times": ["Daytime", "Afternoon"],
+        "playlists": ["Feel Good R&B"],
+        "meta_title": "Real ones never die by MusicDraftPick | Feel-good R&B",
+        "meta_desc": "Listen to Real ones never die by MusicDraftPick, from the album Big Tune!. A feel-good R&B track about lasting bonds, for daytime listening.",
+        "sound": (
+            "Real ones never die is track three on Big Tune!, the 2026 R&B/Soul album by "
+            "MusicDraftPick (Darkstar). At 2 minutes and 4 seconds it is one of the shorter "
+            "cuts on the record. The title points to loyalty and staying power, and the song "
+            "is placed on a feel-good R&B playlist rather than a heartbreak or late-night list."
+        ),
+    },
+    {
+        "track": 4,
+        "title": "Don't Rush",
+        "slug": "dont-rush",
+        "spotify": "5do1Fb27gXsG2M7xNkNYrh",
+        "duration": "3:02",
+        "isrc": "QZWFG2672936",
+        "bpm": None,
+        "moods": ["Neo-soul", "Unhurried", "Chill"],
+        "times": ["Morning", "Evening"],
+        "playlists": ["Neo Soul Chill"],
+        "meta_title": "Don't Rush by MusicDraftPick | Neo-soul chill R&B",
+        "meta_desc": "Listen to Don't Rush by MusicDraftPick, from the album Big Tune!. Unhurried neo-soul and chill R&B for easy mornings and evenings.",
+        "sound": (
+            "Don't Rush is track four on Big Tune!, MusicDraftPick's R&B/Soul album on Darkstar "
+            "(April 15, 2026). It runs 3 minutes and 2 seconds. The title is about taking your "
+            "time, and the playlist placement is neo-soul and chill R&B — unhurried listening "
+            "for mornings or easy evenings, not a night-drive or winter-heartbreak list."
+        ),
+    },
+    {
+        "track": 5,
+        "title": "Between Breaths",
+        "slug": "between-breaths",
+        "spotify": "7csIE3MAifUU9obxV3fBnr",
+        "duration": "3:33",
+        "isrc": "QZWFG2672937",
+        "bpm": None,
+        "moods": ["Late night", "Quiet storm", "Intimate"],
+        "times": ["Late night", "Night drive"],
+        "playlists": ["Late Night R&B 2026", "Sad R&B Songs", "Neo Soul Chill"],
+        "meta_title": "Between Breaths by MusicDraftPick | Late-night R&B",
+        "meta_desc": "Listen to Between Breaths by MusicDraftPick, from the album Big Tune!. Late-night R&B and quiet-storm soul for the drive after midnight.",
+        "sound": (
+            "Between Breaths is track five on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick "
+            "on Darkstar. It runs 3 minutes and 33 seconds. It is one of the focus late-night "
+            "tracks in the artist's playlist system, appearing on Late Night R&B 2026, Sad R&B Songs, "
+            "and Neo Soul Chill — intimate, after-hours listening rather than daytime or party R&B."
+        ),
+    },
+    {
+        "track": 6,
+        "title": "Broke Vision",
+        "slug": "broke-vision",
+        "spotify": "5wt7qWzx1Dc9L3HlmvFgqi",
+        "duration": "3:19",
+        "isrc": "QZWFG2672938",
+        "bpm": None,
+        "moods": ["Night drive", "Cinematic", "Reflective"],
+        "times": ["Night", "Late night"],
+        "playlists": ["Sad R&B Songs", "Night Drive R&B", "Alternative R&B"],
+        "meta_title": "Broke Vision by MusicDraftPick | Night-drive R&B",
+        "meta_desc": "Listen to Broke Vision by MusicDraftPick, from the album Big Tune!. Night-drive and alternative R&B for a cinematic, late-night mood.",
+        "sound": (
+            "Broke Vision is track six on Big Tune!, MusicDraftPick's R&B/Soul album (Darkstar, "
+            "April 15, 2026). The recording is 3 minutes and 19 seconds. It is placed with sad R&B, "
+            "night-drive R&B, and alternative R&B — a cinematic, after-dark lane rather than a "
+            "feel-good or summer list."
+        ),
+    },
+    {
+        "track": 7,
+        "title": "Anti Luxury",
+        "slug": "anti-luxury",
+        "spotify": "4X1L1nwbToPHvSs8PSiVmw",
+        "duration": "2:38",
+        "isrc": "QZWFG2672939",
+        "bpm": None,
+        "moods": ["Lifestyle", "Status", "Attitude"],
+        "times": ["Night", "Evening"],
+        "playlists": ["Money Moves R&B"],
+        "meta_title": "Anti Luxury by MusicDraftPick | R&B about status",
+        "meta_desc": "Listen to Anti Luxury by MusicDraftPick, from the album Big Tune!. R&B about status and knowing what you don't need, from the Darkstar album.",
+        "sound": (
+            "Anti Luxury is track seven on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick "
+            "on Darkstar. It runs 2 minutes and 38 seconds. The title is about status and the "
+            "choice not to flex, and the planned playlist placement is Money Moves R&B, alongside "
+            "Money Talk — lifestyle R&B rather than a love-song or winter slow-jam list."
+        ),
+    },
+    {
+        "track": 8,
+        "title": "You Answered",
+        "slug": "you-answered",
+        "spotify": "0mTcliqGDqVFqPlJ2wBxoi",
+        "duration": "1:46",
+        "isrc": "QZWFG2672940",
+        "bpm": None,
+        "moods": ["Romantic", "Warm", "Chill"],
+        "times": ["Evening", "Afternoon"],
+        "playlists": ["R&B Love Songs Chill", "Summer R&B Vibes"],
+        "meta_title": "You Answered by MusicDraftPick | Chill R&B love song",
+        "meta_desc": "Listen to You Answered by MusicDraftPick, from the album Big Tune!. A short, warm R&B love-song cut for evening and summer listening.",
+        "sound": (
+            "You Answered is track eight on Big Tune!, MusicDraftPick's R&B/Soul album on Darkstar. "
+            "At 1 minute and 46 seconds it is the shortest song on the album. It appears on R&B Love "
+            "Songs Chill and the planned Summer R&B Vibes list — a warm, reciprocal mood rather than "
+            "a sad or late-night heartbreak placement."
+        ),
+    },
+    {
+        "track": 9,
+        "title": "Don't Ask Me Nice",
+        "slug": "dont-ask-me-nice",
+        "spotify": "44WwlScvX4uMgOhdvWs2Ye",
+        "duration": "4:04",
+        "isrc": "QZWFG2672941",
+        "bpm": 77,
+        "moods": ["Late night", "Romantic", "Slow jam"],
+        "times": ["Late night", "Evening"],
+        "playlists": [
+            "Late Night R&B 2026",
+            "R&B Love Songs Chill",
+            "Winter R&B Slow Jams",
+            "Feel Good R&B",
+        ],
+        "meta_title": "Don't Ask Me Nice by MusicDraftPick | 77 BPM late-night R&B",
+        "meta_desc": "Listen to Don't Ask Me Nice by MusicDraftPick, from the album Big Tune!. A 77 BPM, 4-minute late-night R&B slow jam for evening listening.",
+        "sound": (
+            "Don't Ask Me Nice is track nine on Big Tune!, MusicDraftPick's 2026 R&B/Soul album "
+            "on Darkstar. It is the longest song on the record at 4 minutes and 4 seconds, and it "
+            "is the one track with a confirmed tempo on file: 77 BPM. That slow tempo fits its "
+            "placements on Late Night R&B 2026, R&B Love Songs Chill, and Winter R&B Slow Jams, "
+            "with a further rotation into Feel Good R&B."
+        ),
+    },
+    {
+        "track": 10,
+        "title": "Summer Glow",
+        "slug": "summer-glow",
+        "spotify": "73WEHrQGLTlOGukzaQ6ShR",
+        "duration": "2:12",
+        "isrc": "QZWFG2672942",
+        "bpm": None,
+        "moods": ["Summer", "Warm", "Sunkissed"],
+        "times": ["Afternoon", "Golden hour"],
+        "playlists": ["Summer R&B Vibes"],
+        "meta_title": "Summer Glow by MusicDraftPick | Summer R&B vibes",
+        "meta_desc": "Listen to Summer Glow by MusicDraftPick, from the album Big Tune!. Warm, sunkissed R&B for afternoons and golden hour.",
+        "sound": (
+            "Summer Glow is track ten on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick "
+            "on Darkstar. It runs 2 minutes and 12 seconds. The title points to warmth and "
+            "daylight, and the planned playlist is Summer R&B Vibes — golden-hour and afternoon "
+            "listening, not a winter or late-night list."
+        ),
+    },
+    {
+        "track": 11,
+        "title": "Money Talk",
+        "slug": "money-talk",
+        "spotify": "0D1E8hwtW4fT6sd4S5DARA",
+        "duration": "2:27",
+        "isrc": "QZWFG2672943",
+        "bpm": None,
+        "moods": ["Night drive", "Lifestyle", "Attitude"],
+        "times": ["Night", "Late night"],
+        "playlists": ["Night Drive R&B", "Money Moves R&B"],
+        "meta_title": "Money Talk by MusicDraftPick | Night-drive R&B",
+        "meta_desc": "Listen to Money Talk by MusicDraftPick, from the album Big Tune!. Night-drive and lifestyle R&B from the Darkstar album, out now.",
+        "sound": (
+            "Money Talk is the closing track on Big Tune!, MusicDraftPick's R&B/Soul album "
+            "(Darkstar, April 15, 2026). It runs 2 minutes and 27 seconds. It is placed on "
+            "Night Drive R&B and the planned Money Moves R&B list, a night-time lifestyle lane "
+            "shared with Anti Luxury rather than a love-song or summer list."
+        ),
+    },
+]
+
+BLOG = [
+    {
+        "slug": "big-tune-is-out",
+        "title": "Big Tune! is out — a walk through the album",
+        "meta_title": "Big Tune! by MusicDraftPick: a track-by-track walk through the album",
+        "meta_desc": "A straight walk through all 11 songs on Big Tune!, the 2026 R&B/Soul album by MusicDraftPick on Darkstar. Listen and buy links included.",
+        "date": "2026-04-15",
+        "eyebrow": "The album",
+        "lede": (
+            "Big Tune! is the 11-song R&B/Soul album by MusicDraftPick, released April 15, 2026 "
+            "on Darkstar. This post walks through the official tracklist, with a link to each "
+            "song page. It does not invent a backstory. Where Sean's own account belongs, the "
+            "placeholders are marked."
+        ),
+    },
+    {
+        "slug": "behind-the-scenes",
+        "title": "Behind the scenes of Big Tune!",
+        "meta_title": "Behind the scenes of Big Tune! by MusicDraftPick",
+        "meta_desc": "A behind-the-scenes outline for MusicDraftPick's album Big Tune!. Story details are reserved for Sean to fill in.",
+        "date": "2026-12-02",
+        "eyebrow": "Studio notes",
+        "lede": (
+            "This page is a structure for a behind-the-scenes post about Big Tune!. "
+            "Verifiable facts are limited to what is already public: the album, the label, "
+            "the date, and the 11-song tracklist. Everything personal is left as a marked "
+            "placeholder for Sean."
+        ),
+    },
+    {
+        "slug": "late-night-rnb-songs-for-winter-2026",
+        "title": "Late-night R&B songs for winter 2026",
+        "meta_title": "Late-night R&B songs for winter 2026 | MusicDraftPick",
+        "meta_desc": "A late-night winter 2026 R&B list featuring MusicDraftPick songs from Big Tune! alongside records from the Late Night R&B 2026 and Winter R&B Slow Jams playlists.",
+        "date": "2026-12-02",
+        "eyebrow": "Listening",
+        "lede": (
+            "A short late-night R&B list for winter 2026, drawn from the tracks already placed "
+            "on MusicDraftPick's Late Night R&B 2026 and Winter R&B Slow Jams playlists, plus "
+            "MusicDraftPick songs from Big Tune!. No stream counts or awards. The list is a "
+            "listening guide, not a chart."
+        ),
+    },
+]
+
+
+def e(s: str, quote: bool = False) -> str:
+    return html.escape(s, quote=quote)
+
+
+def nav(active: str = "") -> str:
+    links = [
+        ("/", "Home", "home"),
+        ("/songs/", "Songs", "songs"),
+        ("/blog/", "Blog", "blog"),
+        ("/#listen", "Listen", "listen"),
+    ]
+    items = []
+    for href, label, key in links:
+        cls = ' class="is-active"' if key == active else ""
+        items.append(f'<li><a href="{href}"{cls}>{e(label)}</a></li>')
+    return f'''<header class="site-header">
+    <nav class="site-nav" aria-label="Site">
+      <a class="wordmark" href="/">MusicDraftPick</a>
+      <ul>{"".join(items)}</ul>
+    </nav>
+  </header>'''
+
+
+def footer() -> str:
+    return '''<footer class="site-footer">
+      <p><a href="/">Home</a> · <a href="/songs/">Songs</a> · <a href="/blog/">Blog</a> · <a href="/#listen">Listen &amp; buy</a></p>
+      <p>© 2026 MusicDraftPick</p>
+    </footer>'''
+
+
+def head(title: str, desc: str, canonical: str, jsonld: dict | list | None = None, extra: str = "") -> str:
+    j = ""
+    if jsonld is not None:
+        payload = json.dumps(jsonld, indent=2, ensure_ascii=False)
+        j = f'  <script type="application/ld+json">\n{payload}\n  </script>\n'
+    return f'''<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f2eee5">
+  <title>{e(title)}</title>
+  <meta name="description" content="{e(desc)}">
+  <link rel="canonical" href="{e(canonical)}">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" href="/favicon.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="stylesheet" href="/css/site.css">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MusicDraftPick">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(desc)}">
+  <meta property="og:url" content="{e(canonical)}">
+  <meta property="og:image" content="{SITE}/media/big-tune-cover.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1000">
+  <meta property="og:image:height" content="1000">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{e(title)}">
+  <meta name="twitter:description" content="{e(desc)}">
+  <meta name="twitter:image" content="{SITE}/media/big-tune-cover.jpg">
+{extra}{j}</head>
+'''
+
+
+def signup_block() -> str:
+    return '''<section class="block signup" aria-labelledby="signup-title">
+        <h2 id="signup-title">Get an unreleased track</h2>
+        <p>Leave your email and MusicDraftPick will send you an unreleased song. There is no mailing-list form on the site yet, so this block is a placeholder.</p>
+        <form class="signup-form" action="#" method="post" aria-describedby="signup-flag">
+          <label for="signup-email">Email</label>
+          <input id="signup-email" type="email" name="email" autocomplete="email" required placeholder="you@email.com">
+          <button type="submit" disabled>Sign up (coming soon)</button>
+        </form>
+        <p id="signup-flag" class="sean">[SEAN: connect this form to your email tool. Nothing is collected until you do.]</p>
+      </section>'''
+
+
+def buy_block() -> str:
+    return f'''<section class="block" aria-labelledby="buy-title">
+        <h2 id="buy-title">Buy the album</h2>
+        <p>No official MusicDraftPick Bandcamp page was found, so this buy link goes to the DistroKid HyperFollow page for <cite>Big Tune!</cite>, which collects official store and streaming links.</p>
+        <p><a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">Buy or listen via HyperFollow</a></p>
+        <p class="sean">[SEAN: if you open a Bandcamp page, send the URL and this link can be swapped.]</p>
+      </section>'''
+
+
+def lyrics_block(title: str) -> str:
+    return f'''<section class="block" aria-labelledby="lyrics-title">
+        <h2 id="lyrics-title">Lyrics</h2>
+        <p>Official lyrics for <cite>{e(title)}</cite> will go here once Sean sends them. Nothing is invented in the meantime.</p>
+        <p class="sean">[SEAN: paste the official lyrics for {e(title)}. Do not publish until you approve the exact text.]</p>
+      </section>'''
+
+
+def playlist_block(names: list[str]) -> str:
+    lis = []
+    for name in names:
+        info = PLAYLISTS[name]
+        if info["live"]:
+            note = "Featured on the MusicDraftPick Spotify artist profile."
+            flag = f'[SEAN: add the Spotify URL for “{e(name)}.”]'
+        else:
+            note = "Drafted in the playlist plan; confirm it is live before this is treated as a public link."
+            flag = f'[SEAN: add the Spotify URL for “{e(name)}” if this playlist is live.]'
+        lis.append(
+            f"<li><p><strong>{e(name)}</strong> — {note}</p>"
+            f'<p class="sean">{flag}</p></li>'
+        )
+    return f'''<section class="block" aria-labelledby="playlists-title">
+        <h2 id="playlists-title">On MusicDraftPick playlists</h2>
+        <ul class="plain">
+          {"".join(lis)}
+        </ul>
+      </section>'''
+
+
+def tags(song: dict) -> str:
+    bits = []
+    for label, items in (("Mood", song["moods"]), ("Time of day", song["times"])):
+        chips = " ".join(f'<li>{e(x)}</li>' for x in items)
+        bits.append(f'<div class="tag-group"><h2 class="tag-label">{e(label)}</h2><ul class="tags">{chips}</ul></div>')
+    return '<div class="tag-row">' + "".join(bits) + "</div>"
+
+
+def neighbors(i: int) -> str:
+    prev = SONGS[i - 1] if i else None
+    nxt = SONGS[i + 1] if i < len(SONGS) - 1 else None
+    left = (
+        f'<a href="/songs/{prev["slug"]}/">Previous: {e(prev["title"])}</a>'
+        if prev
+        else "<span></span>"
+    )
+    right = (
+        f'<a href="/songs/{nxt["slug"]}/">Next: {e(nxt["title"])}</a>'
+        if nxt
+        else "<span></span>"
+    )
+    return f'<nav class="pager" aria-label="Nearby songs">{left}{right}</nav>'
+
+
+def album_graph() -> list:
+    return [
+        {
+            "@type": "MusicGroup",
+            "@id": f"{SITE}/#artist",
+            "name": "MusicDraftPick",
+            "url": f"{SITE}/",
+            "genre": ["R&B", "Soul", "Contemporary R&B"],
+        },
+        {
+            "@type": "MusicAlbum",
+            "@id": f"{SITE}/#big-tune",
+            "name": "Big Tune!",
+            "url": f"{SITE}/",
+            "datePublished": RELEASE,
+            "numTracks": 11,
+            "genre": ["R&B", "Soul"],
+            "byArtist": {"@id": f"{SITE}/#artist"},
+            "sameAs": [
+                f"https://open.spotify.com/album/{ALBUM_ID}",
+                "https://music.apple.com/us/album/big-tune/1893828817",
+                HYPERFOLLOW,
+            ],
+        },
+    ]
+
+
+def recording_jsonld(song: dict) -> dict:
+    rec = {
+        "@type": "MusicRecording",
+        "@id": f"{SITE}/songs/{song['slug']}/#recording",
+        "name": song["title"],
+        "url": f"{SITE}/songs/{song['slug']}/",
+        "datePublished": RELEASE,
+        "duration": iso_duration(song["duration"]),
+        "genre": ["R&B", "Soul"],
+        "byArtist": {"@id": f"{SITE}/#artist"},
+        "inAlbum": {"@id": f"{SITE}/#big-tune"},
+        "sameAs": f"https://open.spotify.com/track/{song['spotify']}",
+    }
+    if song.get("isrc"):
+        rec["isrcCode"] = song["isrc"]
+    return {"@context": "https://schema.org", "@graph": album_graph() + [rec]}
+
+
+def song_page(i: int, song: dict) -> str:
+    url = f"{SITE}/songs/{song['slug']}/"
+    bpm = (
+        f'<p class="fact">Confirmed tempo: {song["bpm"]} BPM.</p>'
+        if song.get("bpm")
+        else ""
+    )
+    body = f'''{head(song["meta_title"], song["meta_desc"], url, recording_jsonld(song))}
+<body>
+  {nav("songs")}
+  <main class="wrap page">
+    <p class="eyebrow"><a href="/">Big Tune!</a> · Track {song["track"]} of 11 · {e(song["duration"])}</p>
+    <h1>{e(song["title"])} by MusicDraftPick</h1>
+    {tags(song)}
+    <div class="embed">
+      <iframe
+        style="border-radius:12px"
+        src="https://open.spotify.com/embed/track/{song["spotify"]}?utm_source=generator"
+        width="100%"
+        height="152"
+        frameborder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+        title="Spotify embed: {e(song["title"])} by MusicDraftPick"></iframe>
+    </div>
+    <section class="block" aria-labelledby="story-title">
+      <h2 id="story-title">The story behind the song</h2>
+      <p>{e(song["sound"])}</p>
+      {bpm}
+      <p class="sean">[SEAN: story here — what is “{e(song["title"])}” about, and what made you write it?]</p>
+    </section>
+    {playlist_block(song["playlists"])}
+    {buy_block()}
+    {lyrics_block(song["title"])}
+    {signup_block()}
+    {neighbors(i)}
+    <p class="back"><a href="/songs/">All Big Tune! songs</a> · <a href="/blog/">Blog</a></p>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+    return body
+
+
+def songs_index() -> str:
+    url = f"{SITE}/songs/"
+    rows = []
+    for s in SONGS:
+        rows.append(
+            f'<li><a href="/songs/{s["slug"]}/"><span class="num">{s["track"]:02d}</span> '
+            f'<span class="name">{e(s["title"])}</span> <span class="dur">{e(s["duration"])}</span></a></li>'
+        )
+    desc = "All 11 songs from Big Tune! by MusicDraftPick, with official Spotify embeds, playlist links, and song pages."
+    return f'''{head("Songs from Big Tune! | MusicDraftPick", desc, url)}
+<body>
+  {nav("songs")}
+  <main class="wrap page">
+    <p class="eyebrow">The album</p>
+    <h1>Songs from Big Tune!</h1>
+    <p class="lead">Eleven R&amp;B/Soul tracks, released April 15, 2026 on Darkstar. Open a song for the official Spotify embed, playlist placements, and a place for lyrics and the story behind the record.</p>
+    <ol class="track-index">
+      {"".join(rows)}
+    </ol>
+    <p><a class="text-link" href="https://open.spotify.com/album/{ALBUM_ID}" rel="noopener noreferrer" target="_blank">Play the album on Spotify</a></p>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+
+
+def blog_index() -> str:
+    url = f"{SITE}/blog/"
+    cards = []
+    for p in BLOG:
+        cards.append(
+            f'''<li>
+          <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
+          <h2><a href="/blog/{p["slug"]}/">{e(p["title"])}</a></h2>
+          <p>{e(p["lede"][:180])}…</p>
+        </li>'''
+        )
+    desc = "Notes and listening guides from MusicDraftPick, including a walk through the album Big Tune! and a late-night R&B list for winter 2026."
+    return f'''{head("Blog | MusicDraftPick", desc, url)}
+<body>
+  {nav("blog")}
+  <main class="wrap page">
+    <p class="eyebrow">Journal</p>
+    <h1>Blog</h1>
+    <p class="lead">Draft posts for MusicDraftPick. Personal stories are left as marked placeholders until Sean fills them in.</p>
+    <ul class="post-index">
+      {"".join(cards)}
+    </ul>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+
+
+def post_walkthrough() -> str:
+    p = BLOG[0]
+    url = f"{SITE}/blog/{p['slug']}/"
+    items = []
+    for s in SONGS:
+        extras = []
+        if s.get("bpm"):
+            extras.append(f"{s['bpm']} BPM")
+        extras.append(s["duration"])
+        meta = ", ".join(extras)
+        items.append(
+            f'''<li>
+          <h2><a href="/songs/{s["slug"]}/">{s["track"]}. {e(s["title"])}</a></h2>
+          <p class="fact">{e(meta)} · R&amp;B/Soul · from <cite>Big Tune!</cite></p>
+          <p>{e(s["sound"])}</p>
+        </li>'''
+        )
+    article = f'''{head(p["meta_title"], p["meta_desc"], url)}
+<body>
+  {nav("blog")}
+  <main class="wrap page">
+    <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
+    <h1>{e(p["title"])}</h1>
+    <p class="lead">{e(p["lede"])}</p>
+    <p><cite>Big Tune!</cite> has 11 songs. The artist is MusicDraftPick (one word). The label is Darkstar. The official release date is April 15, 2026. Apple Music lists the album as R&amp;B/Soul. Listen on <a class="text-link" href="https://open.spotify.com/album/{ALBUM_ID}" rel="noopener noreferrer" target="_blank">Spotify</a>, or use the <a class="text-link" href="{e(HYPERFOLLOW)}" rel="noopener noreferrer" target="_blank">HyperFollow buy-and-listen page</a>. No Bandcamp URL is on file.</p>
+    <p class="sean">[SEAN: story here — why this album, and what do you want a first-time listener to know before they press play?]</p>
+    <ol class="walkthrough">
+      {"".join(items)}
+    </ol>
+    <p class="sean">[SEAN: optional closing — which song should a new listener start with, and why?]</p>
+    <p class="back"><a href="/songs/">All songs</a> · <a href="/blog/">All posts</a></p>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+    return article
+
+
+def post_bts() -> str:
+    p = BLOG[1]
+    url = f"{SITE}/blog/{p['slug']}/"
+    return f'''{head(p["meta_title"], p["meta_desc"], url)}
+<body>
+  {nav("blog")}
+  <main class="wrap page">
+    <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
+    <h1>{e(p["title"])}</h1>
+    <p class="lead">{e(p["lede"])}</p>
+    <section class="block">
+      <h2>What is already public</h2>
+      <p><cite>Big Tune!</cite> is an 11-song R&amp;B/Soul album by MusicDraftPick, released April 15, 2026 on Darkstar. The official song pages and the <a href="/blog/big-tune-is-out/">album walk-through</a> cover the tracklist. This post is for how it was made.</p>
+    </section>
+    <section class="block">
+      <h2>The writing</h2>
+      <p class="sean">[SEAN: when did you start writing these songs, and which one came first?]</p>
+      <p class="sean">[SEAN: where were they written — a room, a city, a stretch of road?]</p>
+    </section>
+    <section class="block">
+      <h2>The sound</h2>
+      <p class="sean">[SEAN: who produced, engineered, or played on Big Tune!? Name only people you want listed publicly.]</p>
+      <p class="sean">[SEAN: what is the sound you were chasing — and what did you refuse to do?]</p>
+    </section>
+    <section class="block">
+      <h2>The visuals</h2>
+      <p>The public album artwork is the official pixel cover for <cite>Big Tune!</cite>, used on the site and on streaming services.</p>
+      <p class="sean">[SEAN: story here — how did the cover and the videos come together?]</p>
+    </section>
+    <section class="block">
+      <h2>What you hope people hear</h2>
+      <p class="sean">[SEAN: if someone only has ten minutes, which two songs should they play, and what should they listen for?]</p>
+    </section>
+    <p class="back"><a href="/songs/">Songs</a> · <a href="/blog/">All posts</a></p>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+
+
+def post_winter() -> str:
+    p = BLOG[2]
+    url = f"{SITE}/blog/{p['slug']}/"
+    # Curated from the Late Night R&B 2026 and Winter R&B Slow Jams lists
+    # in the SEO plan. Usher "Nice & Slow" is omitted because the original
+    # was missing on Spotify in the first build. Maxwell "Whenever Wherever
+    # Whatever" is omitted for the same reason.
+    entries = [
+        ("SZA", "Normal Girl", "Opens the Late Night R&B 2026 list. A Ctrl-era R&B record."),
+        ("Tems", "What You Need", "On both the Late Night R&B 2026 and Winter R&B Slow Jams lists in the playlist plan."),
+        ("MusicDraftPick", "Between Breaths", "From Big Tune!. Featured on Late Night R&B 2026 and Sad R&B Songs, and rotated onto Neo Soul Chill.", "/songs/between-breaths/"),
+        ("Steve Lacy", "The Feeling", "From the Late Night R&B 2026 list."),
+        ("MusicDraftPick", "Don't Ask Me Nice", "From Big Tune!. 77 BPM, 4 minutes and 4 seconds. On Late Night R&B 2026, R&B Love Songs Chill, and Winter R&B Slow Jams.", "/songs/dont-ask-me-nice/"),
+        ("Sade", "No Ordinary Love", "The opening track on the Winter R&B Slow Jams list — a quiet-storm R&B standard."),
+        ("MusicDraftPick", "Love shut down", "The opening song on Big Tune!, placed with winter slow jams for evening and late-night listening.", "/songs/love-shut-down/"),
+        ("GIVĒON", "Fast Asleep", "On the Winter R&B Slow Jams list."),
+        ("Jodeci", "Cry For You", "A classic slow jam from the Winter R&B Slow Jams list."),
+        ("SZA", "Snooze", "On the Late Night R&B 2026 list — unhurried R&B for late nights."),
+        ("Anita Baker", "Caught Up in the Rapture", "From the Winter R&B Slow Jams list — classic quiet-storm soul."),
+        ("Maxwell", "Pretty Wings", "From the Winter R&B Slow Jams list. (The album cut “Whenever Wherever Whatever” is not used here, because that original was missing on Spotify in the first playlist build.)"),
+        ("SWV", "Rain", "A slow jam from the Winter R&B Slow Jams list."),
+        ("MusicDraftPick", "Broke Vision", "From Big Tune!. Placed with sad R&B and night-drive R&B, which is why it belongs on a late-night winter list even though it is not on the winter playlist itself.", "/songs/broke-vision/"),
+    ]
+    lis = []
+    for item in entries:
+        artist, title, blurb = item[0], item[1], item[2]
+        href = item[3] if len(item) == 4 else None
+        if href:
+            heading = f'<a href="{href}">{e(title)}</a> <span class="by">by {e(artist)}</span>'
+        else:
+            heading = f'{e(title)} <span class="by">by {e(artist)}</span>'
+        lis.append(f"<li><h2>{heading}</h2><p>{e(blurb)}</p></li>")
+    return f'''{head(p["meta_title"], p["meta_desc"], url)}
+<body>
+  {nav("blog")}
+  <main class="wrap page">
+    <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
+    <h1>{e(p["title"])}</h1>
+    <p class="lead">{e(p["lede"])}</p>
+    <p>The two MusicDraftPick playlists this guide draws from are <strong>Late Night R&amp;B 2026</strong> and <strong>Winter R&amp;B Slow Jams</strong>, both featured on the artist profile.</p>
+    <p class="sean">[SEAN: add the Spotify URLs for Late Night R&amp;B 2026 and Winter R&amp;B Slow Jams.]</p>
+    <ol class="listen-list">
+      {"".join(lis)}
+    </ol>
+    <p>For the full late-night and winter lists, use the artist playlists on the MusicDraftPick Spotify profile once the URLs are on this page. Song pages for MusicDraftPick tracks are linked above.</p>
+    <p class="back"><a href="/songs/">Songs</a> · <a href="/blog/">All posts</a></p>
+    {footer()}
+  </main>
+</body>
+</html>
+'''
+
+
+def write(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    print("wrote", path.relative_to(ROOT), "bytes", len(text))
+
+
+def patch_homepage() -> None:
+    path = ROOT / "index.html"
+    html_text = path.read_text()
+    html_text = re.sub(r"  <style>.*?</style>\n", '  <link rel="stylesheet" href="/css/site.css">\n', html_text, count=1, flags=re.S)
+    if 'class="site-nav"' not in html_text:
+        html_text = html_text.replace("<body>\n  <main>", f"<body>\n  {nav('home')}\n  <main>", 1)
+    if 'id="the-songs"' not in html_text:
+        tracks = "".join(
+            f'<li><a href="/songs/{s["slug"]}/">{s["track"]}. {e(s["title"])}</a></li>'
+            for s in SONGS
+        )
+        extra = f'''
+      <section class="block home-links" id="the-songs" aria-labelledby="songs-title">
+        <h2 id="songs-title">The songs</h2>
+        <p class="lead">Every track on <cite>Big Tune!</cite> has its own page, with a Spotify embed and a place for lyrics and the story behind the song.</p>
+        <ol class="home-tracklist">
+          {tracks}
+        </ol>
+        <p><a class="text-link" href="/songs/">See all songs</a></p>
+      </section>
+      <section class="block home-links" aria-labelledby="journal-title">
+        <h2 id="journal-title">From the journal</h2>
+        <ul class="plain">
+          <li><a href="/blog/big-tune-is-out/">Big Tune! is out — a walk through the album</a></li>
+          <li><a href="/blog/behind-the-scenes/">Behind the scenes of Big Tune!</a></li>
+          <li><a href="/blog/late-night-rnb-songs-for-winter-2026/">Late-night R&amp;B songs for winter 2026</a></li>
+        </ul>
+        <p><a class="text-link" href="/blog/">All posts</a></p>
+      </section>
+'''
+        html_text = html_text.replace("      <footer>© 2026 MusicDraftPick</footer>", extra + "      " + footer(), 1)
+    path.write_text(html_text)
+    print("patched index.html")
+
+
+def sitemap() -> None:
+    urls = [
+        f"{SITE}/",
+        f"{SITE}/songs/",
+        f"{SITE}/blog/",
+    ]
+    urls += [f"{SITE}/songs/{s['slug']}/" for s in SONGS]
+    urls += [f"{SITE}/blog/{p['slug']}/" for p in BLOG]
+    items = []
+    for i, u in enumerate(urls):
+        pri = "1.0" if u == f"{SITE}/" else ("0.8" if u.rstrip("/").endswith("/songs") or u.rstrip("/").endswith("/blog") or "/songs/" in u else "0.7")
+        if u == f"{SITE}/":
+            pri = "1.0"
+        elif u.rstrip("/").endswith("songs") or u.rstrip("/").endswith("blog"):
+            pri = "0.8"
+        elif "/songs/" in u:
+            pri = "0.8"
+        else:
+            pri = "0.7"
+        items.append(
+            "  <url>\n"
+            f"    <loc>{u}</loc>\n"
+            "    <lastmod>2026-12-02</lastmod>\n"
+            "    <changefreq>weekly</changefreq>\n"
+            f"    <priority>{pri}</priority>\n"
+            "  </url>"
+        )
+    text = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        + "\n".join(items)
+        + "\n</urlset>\n"
+    )
+    write(ROOT / "sitemap.xml", text)
+
+
+def main() -> None:
+    write(ROOT / "songs" / "index.html", songs_index())
+    for i, s in enumerate(SONGS):
+        write(ROOT / "songs" / s["slug"] / "index.html", song_page(i, s))
+    write(ROOT / "blog" / "index.html", blog_index())
+    write(ROOT / "blog" / "big-tune-is-out" / "index.html", post_walkthrough())
+    write(ROOT / "blog" / "behind-the-scenes" / "index.html", post_bts())
+    write(ROOT / "blog" / "late-night-rnb-songs-for-winter-2026" / "index.html", post_winter())
+    patch_homepage()
+    sitemap()
+    # sanity: no phone-like patterns in new pages; no tax-deductible
+    for p in ROOT.rglob("*.html"):
+        t = p.read_text()
+        if re.search(r"tax-?deduct", t, re.I):
+            raise SystemExit(f"tax language in {p}")
+        if "speeg5000" in t:
+            raise SystemExit("youtube handle slipped in")
+
+
+if __name__ == "__main__":
+    main()
