@@ -308,6 +308,19 @@ BLOG = [
             "listening guide, not a chart."
         ),
     },
+    {
+        "slug": "songs-like-fast-asleep",
+        "title": "Songs like Fast Asleep by GIVĒON",
+        "meta_title": "Songs Like Fast Asleep by GIVĒON: 10 R&B Tracks With the Same Vibe",
+        "meta_desc": "Songs like Fast Asleep by GIVĒON: 10 late-night R&B tracks with a similar slow-jam mood, including MusicDraftPick songs from Big Tune!.",
+        "date": "2026-12-02",
+        "eyebrow": "Listening",
+        "lede": (
+            "A short list of late-night R&B songs in a similar lane to GIVĒON's Fast Asleep, "
+            "a new entry on Billboard's Hot R&B Songs chart for the week of December 5, 2026. "
+            "The list includes three tracks from MusicDraftPick's album Big Tune!."
+        ),
+    },
 ]
 
 
@@ -591,8 +604,9 @@ def songs_index() -> str:
 
 def blog_index() -> str:
     url = f"{SITE}/blog/"
+    posts = sorted(BLOG, key=lambda p: (p["date"], p["slug"] == "songs-like-fast-asleep"), reverse=True)
     cards = []
-    for p in BLOG:
+    for p in posts:
         cards.append(
             f'''<li>
           <p class="eyebrow">{e(p["eyebrow"])} · {e(p["date"])}</p>
@@ -618,8 +632,12 @@ def blog_index() -> str:
 '''
 
 
+def blog_by_slug(slug: str) -> dict:
+    return next(p for p in BLOG if p["slug"] == slug)
+
+
 def post_walkthrough() -> str:
-    p = BLOG[0]
+    p = blog_by_slug("big-tune-is-out")
     url = f"{SITE}/blog/{p['slug']}/"
     items = []
     for s in SONGS:
@@ -658,7 +676,7 @@ def post_walkthrough() -> str:
 
 
 def post_bts() -> str:
-    p = BLOG[1]
+    p = blog_by_slug("behind-the-scenes")
     url = f"{SITE}/blog/{p['slug']}/"
     return f'''{head(p["meta_title"], p["meta_desc"], url)}
 <body>
@@ -699,7 +717,7 @@ def post_bts() -> str:
 
 
 def post_winter() -> str:
-    p = BLOG[2]
+    p = blog_by_slug("late-night-rnb-songs-for-winter-2026")
     url = f"{SITE}/blog/{p['slug']}/"
     # Curated from the Late Night R&B 2026 and Winter R&B Slow Jams lists
     # in the SEO plan. Usher "Nice & Slow" is omitted because the original
@@ -752,6 +770,105 @@ def post_winter() -> str:
 '''
 
 
+def post_songs_like() -> str:
+    p = blog_by_slug("songs-like-fast-asleep")
+    url = f"{SITE}/blog/{p['slug']}/"
+    winter = playlist_url("Winter R&B Slow Jams")
+    late = playlist_url("Late Night R&B 2026")
+    entries = [
+        (
+            "Tems",
+            "What You Need",
+            "No. 2 on Billboard's Hot R&B Songs chart for the week of December 5, 2026, and already on both the Late Night R&B 2026 and Winter R&B Slow Jams playlists — unhurried, late-night R&B.",
+            None,
+        ),
+        (
+            "MusicDraftPick",
+            "Don't Ask Me Nice",
+            "From Big Tune!. The recording is 4 minutes and 4 seconds, with a confirmed tempo of 77 BPM. It sits near Fast Asleep on Winter R&B Slow Jams, and is also on Late Night R&B 2026.",
+            "/songs/dont-ask-me-nice/",
+        ),
+        (
+            "Sade",
+            "No Ordinary Love",
+            "The opening track on Winter R&B Slow Jams — a quiet-storm R&B standard in the same late-night lane.",
+            None,
+        ),
+        (
+            "MusicDraftPick",
+            "Love shut down",
+            "The opening song on Big Tune!, placed on Winter R&B Slow Jams alongside Fast Asleep for evening and late-night listening.",
+            "/songs/love-shut-down/",
+        ),
+        (
+            "Daniel Caesar feat. H.E.R.",
+            "Best Part",
+            "On Late Night R&B 2026: a soft, unhurried R&B duet in a close, late-night register.",
+            None,
+        ),
+        (
+            "SZA",
+            "Snooze",
+            "On both the Late Night R&B 2026 and Winter R&B Slow Jams lists — unhurried R&B made for late nights.",
+            None,
+        ),
+        (
+            "MusicDraftPick",
+            "Between Breaths",
+            "From Big Tune!. Featured on Late Night R&B 2026, in the same after-hours listening lane.",
+            "/songs/between-breaths/",
+        ),
+        (
+            "Anita Baker",
+            "Caught Up In the Rapture",
+            "From Winter R&B Slow Jams — classic quiet-storm soul.",
+            None,
+        ),
+        (
+            "Snoh Aalegra",
+            "I Want You Around",
+            "On Late Night R&B 2026 — contemporary late-night R&B with a slow, close-up mood.",
+            None,
+        ),
+        (
+            "Maxwell",
+            "Fortunate",
+            "On Winter R&B Slow Jams, in the same romantic slow-jam stretch as Fast Asleep.",
+            None,
+        ),
+    ]
+    lis = []
+    for artist, title, blurb, href in entries:
+        if href:
+            heading = f'<a href="{href}">{e(title)}</a> <span class="by">by {e(artist)}</span>'
+        else:
+            heading = f'{e(title)} <span class="by">by {e(artist)}</span>'
+        lis.append(f"<li><h2>{heading}</h2><p>{e(blurb)}</p></li>")
+    items = "".join(lis)
+    return (
+        f'{head(p["meta_title"], p["meta_desc"], url)}\n'
+        "<body>\n"
+        f'  {nav("blog")}\n'
+        '  <main class="wrap page">\n'
+        f'    <p class="eyebrow">{e(p["eyebrow"])} \u00b7 {e(p["date"])}</p>\n'
+        "    <h1>Songs Like Fast Asleep by GIV\u0112ON: 10 R&amp;B Tracks With the Same Vibe</h1>\n"
+        f'    <p class="lead">{e(p["lede"])}</p>\n'
+        '    <p>GIV\u0112ON released <cite>Fast Asleep</cite> in November 2026 as a standalone single \u2014 the first time he had issued a song without tying it to an album, he told the <cite>Los Angeles Times</cite> ahead of a Walt Disney Concert Hall show where he premiered it. For the week of December 5, 2026, the record debuted at No. 9 on Billboard\'s Hot R&amp;B Songs chart, the newest title in that week\'s top 10.</p>\n'
+        f'    <p>It is already on MusicDraftPick\'s <a class="text-link" href="{winter}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a> and <a class="text-link" href="{late}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> playlists, which is why it sits naturally with late-night and winter slow jams. The list below stays in that lane. It is a listening guide, not a chart, and it does not invent quotes, stream counts, or lyrics.</p>\n'
+        '    <ol class="listen-list">\n'
+        f"      {items}\n"
+        "    </ol>\n"
+        "    <h2>Keep listening</h2>\n"
+        f'    <p>The closest MusicDraftPick playlist is <a class="text-link" href="{winter}" rel="noopener noreferrer" target="_blank">Winter R&amp;B Slow Jams</a>, which already includes <cite>Fast Asleep</cite> alongside Don\'t Ask Me Nice and Love shut down. <a class="text-link" href="{late}" rel="noopener noreferrer" target="_blank">Late Night R&amp;B 2026</a> is the other list where the single appears.</p>\n'
+        f'    {playlist_embed("Winter R&B Slow Jams", height=352)}\n'
+        '    <p class="back"><a href="/blog/late-night-rnb-songs-for-winter-2026/">Late-night R&amp;B songs for winter 2026</a> \u00b7 <a href="/blog/">All posts</a></p>\n'
+        f"    {footer()}\n"
+        "  </main>\n"
+        "</body>\n"
+        "</html>\n"
+    )
+
+
 def write(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(text)
@@ -789,8 +906,19 @@ def patch_homepage() -> None:
       </section>
 '''
         html_text = html_text.replace("      <footer>© 2026 MusicDraftPick</footer>", extra + "      " + footer(), 1)
+    journal_items = "".join(
+        f'<li><a href="/blog/{p["slug"]}/">{e(p["title"])}</a></li>'
+        for p in sorted(BLOG, key=lambda p: (p["date"], p["slug"] == "songs-like-fast-asleep"), reverse=True)
+    )
+    html_text, nsub = re.subn(
+        r'(<h2 id="journal-title">From the journal</h2>\s*<ul class="plain">).*?(</ul>)',
+        lambda m: m.group(1) + journal_items + m.group(2),
+        html_text,
+        count=1,
+        flags=re.S,
+    )
     path.write_text(html_text)
-    print("patched index.html")
+    print("patched index.html" + ("" if nsub else " (journal list unchanged)"))
 
 
 def sitemap() -> None:
@@ -837,6 +965,7 @@ def main() -> None:
     write(ROOT / "blog" / "big-tune-is-out" / "index.html", post_walkthrough())
     write(ROOT / "blog" / "behind-the-scenes" / "index.html", post_bts())
     write(ROOT / "blog" / "late-night-rnb-songs-for-winter-2026" / "index.html", post_winter())
+    write(ROOT / "blog" / "songs-like-fast-asleep" / "index.html", post_songs_like())
     patch_homepage()
     sitemap()
     # sanity: no phone-like patterns in new pages; no tax-deductible
