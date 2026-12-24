@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <meta name="theme-color" content="#f2eee5">
-  <title>MusicDraftPick — Big Tune! | R&amp;B and Soul</title>
-  <meta name="description" content="MusicDraftPick (one word) is an R&amp;B and Soul artist. Listen to the album Big Tune! — including Between Breaths, Don&apos;t Ask Me Nice, and Broke Vision — on Spotify, Apple Music, and more.">
+  <title>MusicDraftPick LA Live Auditions — Sign Up | Big Tune!</title>
+  <meta name="description" content="MusicDraftPick Live Auditions in Los Angeles: bring your own boombox or go a cappella. This is your shot. Date TBD — sign up on this page. MusicDraftPick (one word) is an R&amp;B and Soul artist. Listen to the album Big Tune! — including Between Breaths, Don&apos;t Ask Me Nice, and Broke Vision — on Spotify, Apple Music, and more.">
   <link rel="canonical" href="https://musicdraftpick.com/">
   <link rel="me" href="https://open.spotify.com/artist/0ig3jQW6FJv4MzaPRqMrrx">
   <link rel="icon" href="/favicon.ico" sizes="any">
@@ -76,10 +76,93 @@
   <header class="site-header">
     <nav class="site-nav" aria-label="Site">
       <a class="wordmark" href="/">MusicDraftPick</a>
-      <ul><li><a href="/" class="is-active">Home</a></li><li><a href="/songs/">Songs</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#listen">Listen</a></li></ul>
+      <ul><li><a href="/#auditions">Auditions</a></li><li><a href="/" class="is-active">Home</a></li><li><a href="/songs/">Songs</a></li><li><a href="/blog/">Blog</a></li><li><a href="/#listen">Listen</a></li></ul>
     </nav>
   </header>
   <main>
+  <section class="auditions" id="auditions" aria-labelledby="auditions-title">
+    <div class="aud-inner">
+      <div class="aud-intro">
+        <p class="aud-tag">Los Angeles &bull; Live Auditions &bull; Date TBD</p>
+        <h1 id="auditions-title">This is your shot.</h1>
+        <p class="aud-sub">Bring your own boombox or go a cappella.</p>
+        <p class="aud-lead">MusicDraftPick Live Auditions is an open call for LA&rsquo;s R&amp;B, Soul, Hip-Hop and vocal artists. Sign up below to get the date and location first.</p>
+      </div>
+
+      <div class="aud-form-card" id="audition-signup">
+        <form id="audition-form" novalidate>
+          <div class="aud-progress" aria-hidden="true"><span id="aud-progress-bar"></span></div>
+          <p class="aud-step-count" id="aud-step-count">Step 1 of 3</p>
+
+          <div class="aud-step is-active" data-step="0">
+            <label for="aud-email"><span class="aud-num">1 &rarr;</span> What&rsquo;s your email?</label>
+            <p class="aud-hint">We&rsquo;ll send your confirmation and the date drop here.</p>
+            <input id="aud-email" name="email" type="email" inputmode="email" autocomplete="email" placeholder="name@example.com" required aria-describedby="aud-error-0">
+            <p class="aud-error" id="aud-error-0" role="alert"></p>
+            <div class="aud-actions">
+              <button type="button" class="aud-btn" data-next>OK <span aria-hidden="true">&crarr;</span></button>
+              <span class="aud-enter">press <b>Enter &crarr;</b></span>
+            </div>
+          </div>
+
+          <div class="aud-step" data-step="1" hidden>
+            <label for="aud-handle"><span class="aud-num">2 &rarr;</span> What&rsquo;s your social handle?</label>
+            <p class="aud-hint">Your Instagram or TikTok @handle.</p>
+            <div class="aud-handle-wrap"><span aria-hidden="true">@</span><input id="aud-handle" name="social_handle" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="yourhandle" required aria-describedby="aud-error-1"></div>
+            <p class="aud-error" id="aud-error-1" role="alert"></p>
+            <div class="aud-actions">
+              <button type="button" class="aud-btn" data-next>OK <span aria-hidden="true">&crarr;</span></button>
+              <span class="aud-enter">press <b>Enter &crarr;</b></span>
+              <button type="button" class="aud-back" data-back>&uarr; Back</button>
+            </div>
+          </div>
+
+          <div class="aud-step" data-step="2" hidden>
+            <p class="aud-label" id="aud-perform-label"><span class="aud-num">3 &rarr;</span> How are you performing?</p>
+            <p class="aud-hint">Tap one to submit.</p>
+            <div class="aud-choices" role="group" aria-labelledby="aud-perform-label">
+              <button type="button" class="aud-choice" data-perform="Bring My Own Boombox"><span aria-hidden="true">&#128251;</span> Bring My Own Boombox</button>
+              <button type="button" class="aud-choice" data-perform="Go A Cappella"><span aria-hidden="true">&#127908;</span> Go A Cappella</button>
+            </div>
+            <p class="aud-error" id="aud-error-2" role="alert"></p>
+            <div class="aud-actions">
+              <button type="button" class="aud-back" data-back>&uarr; Back</button>
+            </div>
+          </div>
+
+          <div class="aud-step aud-sending" data-step="sending" hidden>
+            <p class="aud-label">Sending your signup&hellip;</p>
+          </div>
+
+          <input type="text" name="_honey" class="aud-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        </form>
+
+        <div class="aud-confirm" id="aud-confirm" hidden tabindex="-1" role="status" aria-live="polite">
+          <div class="aud-check" aria-hidden="true">&check;</div>
+          <h2>You&rsquo;re on the list!</h2>
+          <p>Watch your inbox and <a href="https://www.instagram.com/musicdraftpick/" target="_blank" rel="noopener noreferrer">@musicdraftpick</a> for the LA audition date &amp; location &mdash; Date TBD.</p>
+          <p class="aud-confirm-detail" id="aud-confirm-detail"></p>
+        </div>
+      </div>
+
+      <div class="aud-media">
+        <figure class="aud-reel">
+          <video controls playsinline preload="metadata" poster="/media/auditions/audition-reel-poster.jpg" width="720" height="1280" aria-label="MusicDraftPick Auditions reel">
+            <source src="/media/auditions/audition-reel-9x16.mp4" type="video/mp4">
+          </video>
+          <figcaption>Watch the audition reel</figcaption>
+        </figure>
+        <figure class="aud-flyer">
+          <picture>
+            <source type="image/webp" srcset="/media/auditions/live-auditions-boombox-4x5.webp">
+            <img src="/media/auditions/live-auditions-boombox-4x5.jpg" width="1080" height="1350" alt="MusicDraftPick Auditions: This is your shot. Bring your own boombox or go a cappella. Los Angeles live auditions, date TBD. Sign up at musicdraftpick.com" loading="lazy" decoding="async">
+          </picture>
+          <figcaption>Live auditions flyer</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
     <figure class="hero">
       <picture>
         <source type="image/webp" srcset="media/big-tune-cover.webp">
@@ -121,5 +204,6 @@
     </footer>
     </div>
   </main>
+  <script src="/js/auditions.js" defer></script>
 </body>
 </html>

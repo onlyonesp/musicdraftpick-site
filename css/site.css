@@ -338,3 +338,218 @@
       color: var(--ink);
     }
     .btn-save:hover { background: #e6ddcc; }
+    /* MusicDraftPick LA Live Auditions (top of homepage) */
+    .auditions {
+      background: #0b0810;
+      color: #f6f1e7;
+      padding: 28px 0 36px;
+    }
+    .aud-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+      display: grid;
+      gap: 22px;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-areas: "intro" "form" "media";
+    }
+    .aud-intro { grid-area: intro; }
+    .aud-form-card { grid-area: form; }
+    .aud-media { grid-area: media; }
+    .aud-tag {
+      display: inline-block;
+      margin: 0 0 14px;
+      padding: 6px 14px;
+      border: 1.5px solid #e9b54a;
+      border-radius: 999px;
+      color: #e9b54a;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+    }
+    .auditions h1 {
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 700;
+      font-size: 44px;
+      line-height: 1;
+      letter-spacing: -1.5px;
+    }
+    .aud-sub {
+      margin: 12px 0 0;
+      font-size: 20px;
+      font-weight: 700;
+      color: #e9b54a;
+      line-height: 1.25;
+    }
+    .aud-lead {
+      margin: 10px 0 0;
+      color: #cfc7ba;
+      font-size: 15px;
+      line-height: 1.55;
+      max-width: 520px;
+    }
+    .aud-form-card {
+      background: #faf7f0;
+      color: #201e1a;
+      border-radius: 16px;
+      padding: 22px 20px 24px;
+      box-shadow: 0 18px 40px rgba(0,0,0,.35);
+    }
+    .aud-progress {
+      height: 6px;
+      background: #e4ddcf;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .aud-progress span {
+      display: block;
+      height: 100%;
+      width: 33%;
+      background: linear-gradient(90deg, #d99a2b, #e9b54a);
+      border-radius: 999px;
+      transition: width .35s ease;
+    }
+    .aud-step-count {
+      margin: 10px 0 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: #6d685e;
+    }
+    .aud-step[hidden], .aud-confirm[hidden], #audition-form[hidden] { display: none !important; }
+    .aud-step.is-active { animation: audIn .35s ease both; }
+    @keyframes audIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .aud-step label, .aud-label {
+      display: block;
+      margin: 0;
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: 24px;
+      line-height: 1.2;
+    }
+    .aud-num { color: #9c521c; font-family: Arial, Helvetica, sans-serif; font-weight: 700; font-size: 18px; margin-right: 4px; }
+    .aud-hint { margin: 6px 0 14px; color: #6d685e; font-size: 14px; }
+    .aud-step input[type="email"], .aud-step input[type="text"]:not(.aud-honey) {
+      width: 100%;
+      font: inherit;
+      font-size: 20px;
+      padding: 10px 4px;
+      border: 0;
+      border-bottom: 2px solid #201e1a;
+      background: transparent;
+      color: #201e1a;
+      border-radius: 0;
+      outline: none;
+    }
+    .aud-step input:focus { border-bottom-color: #9c521c; }
+    .aud-handle-wrap { display: flex; align-items: center; gap: 4px; border-bottom: 2px solid #201e1a; }
+    .aud-handle-wrap:focus-within { border-bottom-color: #9c521c; }
+    .aud-handle-wrap span { font-size: 20px; color: #6d685e; }
+    .aud-handle-wrap input { border-bottom: 0 !important; }
+    .aud-error { min-height: 18px; margin: 8px 0 0; color: #b3261e; font-size: 13px; font-weight: 700; }
+    .aud-error:empty { min-height: 8px; }
+    .aud-actions { display: flex; align-items: center; gap: 14px; margin-top: 12px; flex-wrap: wrap; }
+    .aud-btn {
+      font: inherit;
+      font-size: 16px;
+      font-weight: 700;
+      padding: 12px 22px;
+      border: 0;
+      border-radius: 8px;
+      background: #201e1a;
+      color: #f6f1e7;
+      cursor: pointer;
+    }
+    .aud-btn:hover { background: #3a342b; }
+    .aud-enter { font-size: 12px; color: #6d685e; }
+    .aud-back {
+      margin-left: auto;
+      font: inherit;
+      font-size: 13px;
+      background: none;
+      border: 0;
+      color: #6d685e;
+      cursor: pointer;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      padding: 8px 0;
+    }
+    .aud-choices { display: grid; gap: 12px; }
+    .aud-choice {
+      font: inherit;
+      font-size: 18px;
+      font-weight: 700;
+      text-align: left;
+      padding: 18px 18px;
+      border: 2px solid #201e1a;
+      border-radius: 12px;
+      background: #fff;
+      color: #201e1a;
+      cursor: pointer;
+      transition: background .15s, transform .15s;
+    }
+    .aud-choice:hover, .aud-choice:focus-visible { background: #e9b54a; }
+    .aud-choice:active { transform: scale(.98); }
+    .aud-honey { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+    .aud-confirm { text-align: center; padding: 10px 4px 4px; outline: none; animation: audIn .4s ease both; }
+    .aud-check {
+      width: 60px; height: 60px; margin: 4px auto 14px;
+      border-radius: 50%;
+      background: #e9b54a;
+      color: #0b0810;
+      font-size: 32px;
+      line-height: 60px;
+      font-weight: 700;
+    }
+    .aud-confirm h2 { margin: 0 0 10px; font-family: Georgia, "Times New Roman", serif; font-size: 30px; }
+    .aud-confirm p { margin: 0; font-size: 16px; line-height: 1.55; }
+    .aud-confirm a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+    .aud-confirm-detail { margin-top: 12px !important; color: #6d685e; font-size: 13px !important; }
+    .aud-media {
+      display: grid;
+      grid-template-columns: minmax(0, 9fr) minmax(0, 16fr);
+      gap: 12px;
+      align-items: start;
+    }
+    .aud-media figure { margin: 0; }
+    .aud-media video, .aud-media img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      background: #000;
+    }
+    .aud-media video { aspect-ratio: 9 / 16; object-fit: cover; }
+    .aud-media figcaption { margin-top: 6px; font-size: 11px; color: #a79f93; text-align: center; letter-spacing: .06em; text-transform: uppercase; }
+
+    @media (min-width: 900px) {
+      .auditions { padding: 44px 0 52px; }
+      .aud-inner {
+        padding: 0 24px;
+        gap: 26px 40px;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+        grid-template-areas: "intro media" "form media";
+        align-items: start;
+      }
+      .auditions h1 { font-size: 64px; }
+      .aud-sub { font-size: 24px; }
+      .aud-media { position: sticky; top: 20px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .aud-step.is-active, .aud-confirm { animation: none; }
+      .aud-progress span { transition: none; }
+    }
+    @media (max-width: 420px) {
+      .site-nav { padding: 14px 16px; gap: 10px; }
+      .site-nav .wordmark { font-size: 16px; }
+      .site-nav ul { gap: 11px; font-size: 11.5px; }
+    }
+    @media (max-width: 340px) {
+      .site-nav { flex-wrap: wrap; row-gap: 6px; }
+      .site-nav ul { width: 100%; justify-content: space-between; }
+    }
