@@ -1,5 +1,5 @@
 (function () {
-  var ENDPOINT = "https://formsubmit.co/ajax/sp41llc@gmail.com";
+  var ENDPOINT = "https://formsubmit.co/ajax/musicdraftpick@gmail.com";
   var form = document.getElementById("audition-form");
   if (!form) return;
   var steps = [0, 1, 2].map(function (i) { return form.querySelector('.aud-step[data-step="' + i + '"]'); });
