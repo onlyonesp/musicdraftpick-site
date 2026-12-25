@@ -390,6 +390,20 @@
       line-height: 1.55;
       max-width: 520px;
     }
+    .aud-follow {
+      margin: 12px 0 0;
+      color: #f6f1e7;
+      font-size: 15px;
+      line-height: 1.5;
+      max-width: 520px;
+    }
+    .aud-follow a {
+      color: #e9b54a;
+      font-weight: 700;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .aud-follow-confirm { margin-top: 10px !important; }
     .aud-form-card {
       background: #faf7f0;
       color: #201e1a;

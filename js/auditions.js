@@ -65,7 +65,7 @@
       _template: "table",
       _captcha: "false",
       _replyto: email.value.trim(),
-      _autoresponse: "You're officially on the MusicDraftPick LA Live Auditions list! Bring your own boombox or go a cappella \u2014 this is your shot. Date & location are TBD. Watch your inbox and @musicdraftpick on Instagram for the official date drop."
+      _autoresponse: "You're officially on the MusicDraftPick LA Live Auditions list! Bring your own boombox/speaker or go a cappella \u2014 this is your shot. Date & location are TBD. Follow @musicdraftpick on Instagram to audition, and watch your inbox and @musicdraftpick for the official date drop."
     };
     fetch(ENDPOINT, {
       method: "POST",
